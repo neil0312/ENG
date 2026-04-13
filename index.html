@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🌟 英文單字冒險樂園 - English Vocabulary Adventure</title>
+    <meta name="description" content="有趣的英文單字學習遊戲，透過多種互動遊戲模式幫助孩子輕鬆背單字">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Floating particles background -->
+    <div id="particles-bg"></div>
+
+    <!-- ===== MAIN MENU SCREEN ===== -->
+    <div id="screen-menu" class="screen active">
+        <div class="menu-container">
+            <div class="logo-section">
+                <div class="logo-icon">🚀</div>
+                <h1 class="logo-title">英文單字冒險樂園</h1>
+                <p class="logo-subtitle">English Vocabulary Adventure</p>
+            </div>
+
+            <div class="word-count-badge" id="word-count-badge">
+                <span class="badge-icon">📚</span>
+                <span id="total-word-count">0</span> 個單字已準備好
+            </div>
+
+            <div class="game-grid">
+                <button class="game-card" id="btn-manage" onclick="showScreen('screen-manage')">
+                    <div class="game-card-icon">📝</div>
+                    <div class="game-card-title">單字管理</div>
+                    <div class="game-card-desc">新增、編輯本週單字</div>
+                </button>
+                <button class="game-card" id="btn-flashcard" onclick="startGame('flashcard')">
+                    <div class="game-card-icon">🃏</div>
+                    <div class="game-card-title">單字卡</div>
+                    <div class="game-card-desc">翻牌學習單字</div>
+                    <div class="game-card-badge">學習</div>
+                </button>
+                <button class="game-card" id="btn-matching" onclick="startGame('matching')">
+                    <div class="game-card-icon">🧩</div>
+                    <div class="game-card-title">記憶配對</div>
+                    <div class="game-card-desc">找出相同意思的配對</div>
+                    <div class="game-card-badge">挑戰</div>
+                </button>
+                <button class="game-card" id="btn-spelling" onclick="startGame('spelling')">
+                    <div class="game-card-icon">✏️</div>
+                    <div class="game-card-title">拼字高手</div>
+                    <div class="game-card-desc">看中文拼出英文</div>
+                    <div class="game-card-badge">進階</div>
+                </button>
+                <button class="game-card" id="btn-quiz" onclick="startGame('quiz')">
+                    <div class="game-card-icon">🎯</div>
+                    <div class="game-card-title">選擇大挑戰</div>
+                    <div class="game-card-desc">四選一答題闖關</div>
+                    <div class="game-card-badge">闖關</div>
+                </button>
+                <button class="game-card" id="btn-balloon" onclick="startGame('balloon')">
+                    <div class="game-card-icon">🎈</div>
+                    <div class="game-card-title">打氣球</div>
+                    <div class="game-card-desc">點擊正確答案的氣球</div>
+                    <div class="game-card-badge">趣味</div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== WORD MANAGEMENT SCREEN ===== -->
+    <div id="screen-manage" class="screen">
+        <div class="manage-container">
+            <div class="screen-header">
+                <button class="back-btn" onclick="showScreen('screen-menu')">
+                    <span>← 返回</span>
+                </button>
+                <h2 class="screen-title">📝 單字管理</h2>
+            </div>
+
+            <div class="manage-content">
+                <div class="input-section">
+                    <h3>新增單字</h3>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="input-english">英文單字</label>
+                            <input type="text" id="input-english" placeholder="例如: apple" autocomplete="off">
+                            <div class="translating-indicator" id="translate-status"></div>
+                        </div>
+                        <div class="input-group">
+                            <label for="input-chinese">中文意思 <small style="color:#45B7D1">(自動翻譯)</small></label>
+                            <input type="text" id="input-chinese" placeholder="自動產生或手動輸入" autocomplete="off">
+                        </div>
+                        <button class="add-btn" id="add-word-btn" onclick="addWord()">
+                            <span>＋ 新增</span>
+                        </button>
+                    </div>
+                    <div class="bulk-section">
+                        <h3>批次匯入</h3>
+                        <p class="bulk-hint">每行一個單字，可只填英文（自動翻譯）或英文+中文用逗號分隔。<br>例如：<code>apple</code> 或 <code>apple, 蘋果</code></p>
+                        <textarea id="bulk-input" placeholder="apple&#10;banana, 香蕉&#10;cat&#10;dog, 狗" rows="5"></textarea>
+                        <button class="bulk-btn" onclick="bulkImport()">📥 批次匯入</button>
+                    </div>
+                </div>
+
+                <div class="word-list-section">
+                    <div class="word-list-header">
+                        <h3>本週單字表 (<span id="word-list-count">0</span> 個)</h3>
+                        <button class="clear-all-btn" onclick="clearAllWords()">🗑️ 清除全部</button>
+                    </div>
+                    <div class="word-list" id="word-list">
+                        <div class="empty-state">
+                            <div class="empty-icon">📭</div>
+                            <p>還沒有單字喔！<br>趕快新增一些吧！</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== FLASHCARD SCREEN ===== -->
+    <div id="screen-flashcard" class="screen">
+        <div class="game-container">
+            <div class="screen-header">
+                <button class="back-btn" onclick="showScreen('screen-menu')">← 返回</button>
+                <h2 class="screen-title">🃏 單字卡</h2>
+                <div class="progress-info">
+                    <span id="flashcard-progress">1 / 10</span>
+                </div>
+            </div>
+            <div class="flashcard-area">
+                <div class="flashcard" id="flashcard" onclick="flipCard()">
+                    <div class="flashcard-inner" id="flashcard-inner">
+                        <div class="flashcard-front">
+                            <div class="flashcard-word" id="flashcard-chinese">蘋果</div>
+                            <div class="flashcard-hint">👆 點我看英文</div>
+                        </div>
+                        <div class="flashcard-back">
+                            <div class="flashcard-word" id="flashcard-english">apple</div>
+                            <div class="flashcard-hint">👆 點我翻回中文</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flashcard-controls">
+                    <button class="fc-btn fc-prev" id="fc-prev" onclick="prevFlashcard()">⬅️ 上一個</button>
+                    <button class="fc-btn fc-speak" onclick="speakWord()">🔊 發音</button>
+                    <button class="fc-btn fc-next" id="fc-next" onclick="nextFlashcard()">下一個 ➡️</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MATCHING GAME SCREEN ===== -->
+    <div id="screen-matching" class="screen">
+        <div class="game-container">
+            <div class="screen-header">
+                <button class="back-btn" onclick="showScreen('screen-menu')">← 返回</button>
+                <h2 class="screen-title">🧩 記憶配對</h2>
+                <div class="game-stats">
+                    <span class="stat">⏱️ <span id="matching-time">0</span>秒</span>
+                    <span class="stat">🔄 <span id="matching-attempts">0</span>次</span>
+                    <span class="stat">✅ <span id="matching-matched">0</span>/<span id="matching-total">0</span></span>
+                </div>
+            </div>
+            <div class="matching-board" id="matching-board">
+                <!-- Cards generated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SPELLING GAME SCREEN ===== -->
+    <div id="screen-spelling" class="screen">
+        <div class="game-container">
+            <div class="screen-header">
+                <button class="back-btn" onclick="showScreen('screen-menu')">← 返回</button>
+                <h2 class="screen-title">✏️ 拼字高手</h2>
+                <div class="game-stats">
+                    <span class="stat">⭐ <span id="spelling-score">0</span>分</span>
+                    <span class="stat">📝 <span id="spelling-current">1</span>/<span id="spelling-total">10</span></span>
+                </div>
+            </div>
+            <div class="spelling-area">
+                <div class="spelling-prompt">
+                    <div class="spelling-chinese" id="spelling-chinese">蘋果</div>
+                    <div class="spelling-hint-text" id="spelling-hint-text"></div>
+                </div>
+                <div class="spelling-input-area">
+                    <input type="text" id="spelling-input" class="spelling-input" placeholder="輸入英文單字..." autocomplete="off" onkeydown="if(event.key==='Enter')checkSpelling()">
+                    <div class="spelling-buttons">
+                        <button class="spell-btn hint-btn" onclick="showSpellingHint()">💡 提示</button>
+                        <button class="spell-btn check-btn" onclick="checkSpelling()">✅ 確認</button>
+                        <button class="spell-btn skip-btn" onclick="skipSpelling()">⏭️ 跳過</button>
+                    </div>
+                </div>
+                <div class="spelling-feedback" id="spelling-feedback"></div>
+                <div class="spelling-letter-boxes" id="spelling-letter-boxes"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== QUIZ GAME SCREEN ===== -->
+    <div id="screen-quiz" class="screen">
+        <div class="game-container">
+            <div class="screen-header">
+                <button class="back-btn" onclick="showScreen('screen-menu')">← 返回</button>
+                <h2 class="screen-title">🎯 選擇大挑戰</h2>
+                <div class="game-stats">
+                    <span class="stat">⭐ <span id="quiz-score">0</span>分</span>
+                    <span class="stat">📝 <span id="quiz-current">1</span>/<span id="quiz-total">10</span></span>
+                </div>
+            </div>
+            <div class="quiz-area">
+                <div class="quiz-progress-bar">
+                    <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+                </div>
+                <div class="quiz-question-box">
+                    <div class="quiz-question-label">這個英文單字是什麼意思？</div>
+                    <div class="quiz-question" id="quiz-question">apple</div>
+                </div>
+                <div class="quiz-options" id="quiz-options">
+                    <!-- Options generated by JS -->
+                </div>
+                <div class="quiz-feedback" id="quiz-feedback"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== BALLOON GAME SCREEN ===== -->
+    <div id="screen-balloon" class="screen">
+        <div class="game-container">
+            <div class="screen-header">
+                <button class="back-btn" onclick="showScreen('screen-menu')">← 返回</button>
+                <h2 class="screen-title">🎈 打氣球</h2>
+                <div class="game-stats">
+                    <span class="stat">⭐ <span id="balloon-score">0</span>分</span>
+                    <span class="stat">❤️ <span id="balloon-lives">3</span></span>
+                    <span class="stat">📝 <span id="balloon-current">1</span>/<span id="balloon-total">10</span></span>
+                </div>
+            </div>
+            <div class="balloon-area">
+                <div class="balloon-question">
+                    <div class="balloon-prompt" id="balloon-prompt">蘋果</div>
+                    <div class="balloon-instruction">👆 點擊正確答案的氣球！</div>
+                </div>
+                <div class="balloon-sky" id="balloon-sky">
+                    <!-- Balloons generated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== RESULT SCREEN ===== -->
+    <div id="screen-result" class="screen">
+        <div class="result-container">
+            <div class="result-celebration" id="result-celebration"></div>
+            <div class="result-content">
+                <div class="result-emoji" id="result-emoji">🎉</div>
+                <h2 class="result-title" id="result-title">太棒了！</h2>
+                <div class="result-score-box">
+                    <div class="result-score" id="result-score">100</div>
+                    <div class="result-score-label">分</div>
+                </div>
+                <div class="result-detail" id="result-detail">
+                    答對 10 題，共 10 題
+                </div>
+                <div class="result-stars" id="result-stars">⭐⭐⭐</div>
+                <div class="result-buttons">
+                    <button class="result-btn replay-btn" id="result-replay-btn" onclick="replayGame()">🔄 再玩一次</button>
+                    <button class="result-btn home-btn" onclick="showScreen('screen-menu')">🏠 回主選單</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Celebration canvas for confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <script src="app.js"></script>
+</body>
+</html>
